@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Relational Schema Diagram — CityCare HMS</title>
+  <style>
+    @page { size: A3 landscape; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 22px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      width: 1560px;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 3px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .hdr h1 { margin: 0; font-size: 21px; }
+    .hdr p { margin: 2px 0 0; font-size: 12.5px; color: #475569; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .tbl {
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #fff;
+      font-size: 11px;
+    }
+    .tbl-name {
+      background: #0f172a;
+      color: #fff;
+      font-weight: 700;
+      padding: 5px 8px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .tbl-name.teal { background: #0d9488; }
+    .tbl-name.blue { background: #1d4ed8; }
+    .tbl-name.purple { background: #6d28d9; }
+    .col-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 2.5px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      font-family: Consolas, monospace;
+      font-size: 10.2px;
+    }
+    .col-row:last-child { border-bottom: none; }
+    .k { font-weight: 700; }
+    .pk { color: #b45309; }
+    .fk { color: #1d4ed8; }
+    .uk { color: #0f766e; }
+    .typ { color: #64748b; }
+    .fk-summary {
+      margin-top: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      font-size: 11.2px;
+    }
+    .fk-summary h2 { margin: 0 0 6px; font-size: 13px; color: #0f172a; }
+    .fk-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px 18px;
+      font-family: Consolas, monospace;
+      font-size: 10.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <h1>Relational Schema Diagram — CityCare Hospital Management System</h1>
+      <p>Complete 17-Table PostgreSQL Schema Showing Keys, Data Types &amp; Foreign Key Mappings (3NF)</p>
+    </div>
+    <div style="font-size:11.5px;color:#334155;">
+      <strong style="color:#b45309;">PK</strong> = Primary Key &nbsp;|&nbsp;
+      <strong style="color:#1d4ed8;">FK</strong> = Foreign Key &nbsp;|&nbsp;
+      <strong style="color:#0f766e;">UK</strong> = Unique Key
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- 1. roles -->
+    <div class="tbl">
+      <div class="tbl-name"><span>roles</span><span>4 rows</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> role_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> role_name</span><span class="typ">VARCHAR(30)</span></div>
+      <div class="col-row"><span>description</span><span class="typ">TEXT</span></div>
+      <div class="col-row"><span>created_at</span><span class="typ">TIMESTAMPTZ</span></div>
+    </div>
+
+    <!-- 2. users -->
+    <div class="tbl">
+      <div class="tbl-name"><span>users</span><span>Auth</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> user_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> username</span><span class="typ">VARCHAR(50)</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> email</span><span class="typ">VARCHAR(120)</span></div>
+      <div class="col-row"><span>password_hash</span><span class="typ">VARCHAR(255)</span></div>
+      <div class="col-row"><span>full_name</span><span class="typ">VARCHAR(120)</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> role_id &rarr; roles</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>is_active, last_login_at</span><span class="typ">BOOL / TS</span></div>
+    </div>
+
+    <!-- 3. departments -->
+    <div class="tbl">
+      <div class="tbl-name"><span>departments</span><span>Org</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> department_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> department_code</span><span class="typ">VARCHAR(20)</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> department_name</span><span class="typ">VARCHAR(100)</span></div>
+      <div class="col-row"><span>floor_location</span><span class="typ">VARCHAR(60)</span></div>
+      <div class="col-row"><span>contact_extension</span><span class="typ">VARCHAR(20)</span></div>
+      <div class="col-row"><span>is_active, description</span><span class="typ">BOOL / TEXT</span></div>
+    </div>
+
+    <!-- 4. staff -->
+    <div class="tbl">
+      <div class="tbl-name"><span>staff</span><span>HR</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> staff_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> staff_code, email</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> user_id &rarr; users</span><span class="typ">INTEGER (UK)</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> department_id &rarr; depts</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>full_name, job_title</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span>employment_type, status</span><span class="typ">CHECK</span></div>
+      <div class="col-row"><span>hire_date, salary</span><span class="typ">DATE / NUM</span></div>
+    </div>
+
+    <!-- 5. doctors -->
+    <div class="tbl">
+      <div class="tbl-name teal"><span>doctors</span><span>Clinical</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> doctor_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> doctor_code, license_no</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> user_id &rarr; users</span><span class="typ">INTEGER (UK)</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> department_id &rarr; depts</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>full_name, specialization</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span>consultation_fee</span><span class="typ">NUMERIC(10,2)</span></div>
+      <div class="col-row"><span>shift_start, shift_end</span><span class="typ">TIME (CHECK)</span></div>
+      <div class="col-row"><span>available_days, is_available</span><span class="typ">VARCHAR / BOOL</span></div>
+    </div>
+
+    <!-- 6. patients -->
+    <div class="tbl">
+      <div class="tbl-name teal"><span>patients</span><span>Clinical</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> patient_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> patient_code (SEQ)</span><span class="typ">VARCHAR(20)</span></div>
+      <div class="col-row"><span>full_name, phone, email</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span>date_of_birth</span><span class="typ">DATE (CHECK)</span></div>
+      <div class="col-row"><span>gender, blood_group</span><span class="typ">CHECK</span></div>
+      <div class="col-row"><span>address, allergies</span><span class="typ">TEXT</span></div>
+      <div class="col-row"><span>emergency_contact_*</span><span class="typ">VARCHAR</span></div>
+    </div>
+
+    <!-- 7. appointments -->
+    <div class="tbl">
+      <div class="tbl-name teal"><span>appointments</span><span>Scheduling</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> appointment_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> appointment_code (SEQ)</span><span class="typ">VARCHAR(25)</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> patient_id &rarr; patients</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> doctor_id &rarr; doctors</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> booked_by_user_id</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>appointment_date, time</span><span class="typ">DATE / TIME</span></div>
+      <div class="col-row"><span>status, reason, notes</span><span class="typ">CHECK / TEXT</span></div>
+    </div>
+
+    <!-- 8. medical_records -->
+    <div class="tbl">
+      <div class="tbl-name teal"><span>medical_records</span><span>Clinical</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> record_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> patient_id &rarr; patients</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> doctor_id &rarr; doctors</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> appointment_id (UK)</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>visit_date, follow_up_date</span><span class="typ">DATE (CHECK)</span></div>
+      <div class="col-row"><span>diagnosis</span><span class="typ">VARCHAR(255)</span></div>
+      <div class="col-row"><span>symptoms, treatment_notes</span><span class="typ">TEXT</span></div>
+    </div>
+
+    <!-- 9. prescriptions -->
+    <div class="tbl">
+      <div class="tbl-name blue"><span>prescriptions</span><span>Pharmacy</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> prescription_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> prescription_code (SEQ)</span><span class="typ">VARCHAR(25)</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> patient_id &rarr; patients</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> doctor_id &rarr; doctors</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> medical_record_id</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>prescribed_date, status</span><span class="typ">DATE / CHECK</span></div>
+    </div>
+
+    <!-- 10. prescription_items -->
+    <div class="tbl">
+      <div class="tbl-name blue"><span>prescription_items</span><span>1NF/2NF</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> prescription_item_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> prescription_id (CASCADE)</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> medicine_id &rarr; medicines</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>dosage, frequency</span><span class="typ">VARCHAR(60)</span></div>
+      <div class="col-row"><span>duration_days, quantity</span><span class="typ">INT (&gt;0)</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> (prescription_id, med_id)</span><span class="typ">UNIQUE</span></div>
+    </div>
+
+    <!-- 11. medicines -->
+    <div class="tbl">
+      <div class="tbl-name blue"><span>medicines</span><span>Catalog</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> medicine_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> medicine_code, name</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span>category, manufacturer</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span>unit, unit_price (&gt;=0)</span><span class="typ">VARCHAR / NUM</span></div>
+      <div class="col-row"><span>stock_quantity (&gt;=0)</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>reorder_level, expiry_date</span><span class="typ">INT / DATE</span></div>
+    </div>
+
+    <!-- 12. inventory_transactions -->
+    <div class="tbl">
+      <div class="tbl-name blue"><span>inventory_transactions</span><span>Ledger</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> transaction_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> medicine_id &rarr; medicines</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> performed_by_user_id</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> prescription_id</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>transaction_type</span><span class="typ">CHECK</span></div>
+      <div class="col-row"><span>quantity_change (&lt;&gt;0)</span><span class="typ">INTEGER</span></div>
+    </div>
+
+    <!-- 13. bills -->
+    <div class="tbl">
+      <div class="tbl-name purple"><span>bills</span><span>Billing</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> bill_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> invoice_number (SEQ)</span><span class="typ">VARCHAR(30)</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> patient_id &rarr; patients</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> appointment_id, user_id</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>bill_date, due_date</span><span class="typ">DATE (CHECK)</span></div>
+      <div class="col-row"><span>total_amount, paid_amount</span><span class="typ">NUMERIC(12,2)</span></div>
+      <div class="col-row"><span>status</span><span class="typ">CHECK</span></div>
+    </div>
+
+    <!-- 14. bill_items -->
+    <div class="tbl">
+      <div class="tbl-name purple"><span>bill_items</span><span>Line Items</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> bill_item_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> bill_id (CASCADE)</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>item_type, description</span><span class="typ">CHECK / VARCHAR</span></div>
+      <div class="col-row"><span>quantity (&gt;0), unit_price</span><span class="typ">INT / NUM</span></div>
+      <div class="col-row"><span>line_total (GENERATED)</span><span class="typ">NUMERIC(12,2)</span></div>
+    </div>
+
+    <!-- 15. payments -->
+    <div class="tbl">
+      <div class="tbl-name purple"><span>payments</span><span>Receipts</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> payment_id</span><span class="typ">SERIAL</span></div>
+      <div class="col-row"><span><span class="k uk">UK</span> payment_reference (SEQ)</span><span class="typ">VARCHAR(40)</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> bill_id (RESTRICT)</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> received_by_user_id</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>amount (&gt;0), payment_method</span><span class="typ">NUM / CHECK</span></div>
+      <div class="col-row"><span>payment_date, notes</span><span class="typ">TIMESTAMPTZ</span></div>
+    </div>
+
+    <!-- 16 & 17. audit_logs + user_sessions -->
+    <div class="tbl">
+      <div class="tbl-name purple"><span>audit_logs &amp; user_sessions</span><span>Audit</span></div>
+      <div class="col-row"><span><span class="k pk">PK</span> audit_id</span><span class="typ">BIGSERIAL</span></div>
+      <div class="col-row"><span><span class="k fk">FK</span> user_id &rarr; users</span><span class="typ">INTEGER</span></div>
+      <div class="col-row"><span>action, table_name, record_id</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span>old_values, new_values</span><span class="typ">JSONB</span></div>
+      <div class="col-row" style="border-top:1.5px solid #cbd5e1;"><span><span class="k pk">PK</span> user_sessions.sid</span><span class="typ">VARCHAR</span></div>
+      <div class="col-row"><span>sess, expire</span><span class="typ">JSON / TS</span></div>
+    </div>
+  </div>
+
+  <div class="fk-summary">
+    <h2>Referential Integrity &amp; Foreign Key Reference Matrix</h2>
+    <div class="fk-cols">
+      <div>users.role_id &rarr; roles.role_id (RESTRICT)</div>
+      <div>doctors.department_id &rarr; departments.department_id (RESTRICT)</div>
+      <div>doctors.user_id &rarr; users.user_id (SET NULL)</div>
+      <div>staff.department_id &rarr; departments.department_id (SET NULL)</div>
+      <div>appointments.patient_id &rarr; patients.patient_id (RESTRICT)</div>
+      <div>appointments.doctor_id &rarr; doctors.doctor_id (RESTRICT)</div>
+      <div>medical_records.appointment_id &rarr; appointments (SET NULL)</div>
+      <div>prescriptions.medical_record_id &rarr; medical_records (SET NULL)</div>
+      <div>prescription_items.prescription_id &rarr; prescriptions (CASCADE)</div>
+      <div>prescription_items.medicine_id &rarr; medicines (RESTRICT)</div>
+      <div>inventory_transactions.medicine_id &rarr; medicines (RESTRICT)</div>
+      <div>bills.patient_id &rarr; patients.patient_id (RESTRICT)</div>
+      <div>bill_items.bill_id &rarr; bills.bill_id (CASCADE)</div>
+      <div>payments.bill_id &rarr; bills.bill_id (RESTRICT)</div>
+      <div>audit_logs.user_id &rarr; users.user_id (SET NULL)</div>
+    </div>
+  </div>
+</body>
+</html>

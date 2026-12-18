@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= department.department_name %> (<%= department.department_code %>)</h1>
+    <p class="text-muted small mb-0"><%= department.floor_location %> &middot; Ext: <%= department.contact_extension || 'N/A' %></p>
+  </div>
+  <div class="d-flex gap-2">
+    <% if (currentUser.role_name === 'Administrator') { %>
+      <a href="/departments/<%= department.department_id %>/edit" class="btn btn-outline-secondary">Edit Department</a>
+    <% } %>
+    <a href="/departments" class="btn btn-outline-secondary">All Departments</a>
+  </div>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <p class="mb-0 small"><%= department.description || 'No description provided.' %></p>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Assigned Doctors (<%= doctors.length %>)</h2>
+      <% if (doctors.length === 0) { %>
+        <p class="text-muted small mb-0">No doctors assigned to this department.</p>
+      <% } else { %>
+        <ul class="list-group list-group-flush small">
+          <% doctors.forEach(function(d) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+              <a href="/doctors/<%= d.doctor_id %>" class="fw-semibold text-decoration-none"><%= d.full_name %></a>
+              <span class="text-muted"><%= d.specialization %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Assigned Staff (<%= staff.length %>)</h2>
+      <% if (staff.length === 0) { %>
+        <p class="text-muted small mb-0">No staff assigned to this department.</p>
+      <% } else { %>
+        <ul class="list-group list-group-flush small">
+          <% staff.forEach(function(s) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+              <span class="fw-semibold"><%= s.full_name %></span>
+              <span class="text-muted"><%= s.job_title %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

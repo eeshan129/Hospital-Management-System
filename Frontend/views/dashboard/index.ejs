@@ -1,0 +1,235 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Welcome back, <%= currentUser.full_name %></h1>
+    <p class="text-muted small mb-0">Live hospital overview powered by PostgreSQL queries</p>
+  </div>
+  <div class="d-flex gap-2">
+    <% if (canAccess('appointments') && ['Administrator', 'Receptionist'].includes(currentUser.role_name)) { %>
+      <a href="/appointments/new" class="btn btn-teal">
+        <i class="bi bi-plus-lg me-1"></i> New Appointment
+      </a>
+    <% } else if (canAccess('pharmacy') && currentUser.role_name === 'Pharmacist') { %>
+      <a href="/prescriptions" class="btn btn-teal">
+        <i class="bi bi-prescription2 me-1"></i> Dispense Prescriptions
+      </a>
+    <% } %>
+  </div>
+</div>
+
+<!-- Primary KPI Cards -->
+<div class="row g-3 mb-3">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="hms-kpi-card">
+      <div class="hms-kpi-label">Total Patients</div>
+      <div class="hms-kpi-value"><%= kpis.total_patients %></div>
+      <div class="hms-kpi-sub">Registered patient profiles</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="hms-kpi-card">
+      <div class="hms-kpi-label">Today's Appointments</div>
+      <div class="hms-kpi-value"><%= kpis.today_appointments %></div>
+      <div class="hms-kpi-sub"><%= kpis.pending_appointments %> pending / <%= kpis.total_appointments %> total</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="hms-kpi-card">
+      <div class="hms-kpi-label">Total Revenue (Collected)</div>
+      <div class="hms-kpi-value text-success"><%= formatCurrency(kpis.total_revenue) %></div>
+      <div class="hms-kpi-sub">From verified patient payments</div>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="hms-kpi-card">
+      <div class="hms-kpi-label">Pending Bills / Dues</div>
+      <div class="hms-kpi-value text-danger"><%= formatCurrency(kpis.pending_dues) %></div>
+      <div class="hms-kpi-sub"><%= kpis.pending_bills_count %> unpaid or partial invoices</div>
+    </div>
+  </div>
+</div>
+
+<!-- Secondary Operational KPIs -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="hms-kpi-card">
+      <div class="hms-kpi-label">Total Doctors</div>
+      <div class="hms-kpi-value fs-4"><%= kpis.total_doctors %></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hms-kpi-card">
+      <div class="hms-kpi-label">Active Staff</div>
+      <div class="hms-kpi-value fs-4"><%= kpis.total_staff %></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hms-kpi-card">
+      <div class="hms-kpi-label">Pending Appointments</div>
+      <div class="hms-kpi-value fs-4"><%= kpis.pending_appointments %></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="hms-kpi-card">
+      <div class="hms-kpi-label">Available Medicines</div>
+      <div class="hms-kpi-value fs-4">
+        <%= kpis.available_medicines %>
+        <% if (kpis.low_stock_medicines > 0) { %>
+          <span class="hms-badge hms-badge-amber ms-1"><%= kpis.low_stock_medicines %> low stock</span>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row (Pure CSS3, Zero JS) -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <h2 class="h6 fw-bold mb-0">Monthly Appointments</h2>
+          <span class="text-muted small">Last 6 months from PostgreSQL</span>
+        </div>
+        <a href="/reports" class="small text-decoration-none">Full Reports &rarr;</a>
+      </div>
+      <div class="hms-bar-chart">
+        <% monthlyAppointments.forEach(function(m) { %>
+          <div class="hms-bar-col">
+            <div class="hms-bar-count"><%= m.appointment_count %></div>
+            <div class="hms-bar-track">
+              <div class="hms-bar-fill" style="height: <%= m.barPercent %>%;"></div>
+            </div>
+            <div class="hms-bar-label"><%= m.month_label %></div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <h2 class="h6 fw-bold mb-0">Revenue by Doctor</h2>
+          <span class="text-muted small">Collected bill payments linked to appointments</span>
+        </div>
+      </div>
+      <div class="vstack gap-3">
+        <% doctorRevenue.forEach(function(d) { %>
+          <div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span><strong><%= d.doctor_name %></strong> &middot; <span class="text-muted"><%= d.department_name %></span></span>
+              <span class="fw-semibold"><%= formatCurrency(d.revenue) %></span>
+            </div>
+            <div class="hms-progress-track">
+              <div class="hms-progress-fill" style="width: <%= d.barPercent %>%;"></div>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Appointments Table -->
+<div class="hms-card p-3 p-md-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">Recent Appointments</h2>
+    <% if (canAccess('appointments')) { %>
+      <a href="/appointments" class="btn btn-sm btn-outline-teal">View All</a>
+    <% } %>
+  </div>
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Date / Slot</th>
+          <th>Status</th>
+          <th>Bill</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (recentAppointments.length === 0) { %>
+          <tr><td colspan="6" class="text-center text-muted py-4">No appointments found.</td></tr>
+        <% } %>
+        <% recentAppointments.forEach(function(a) { %>
+          <%
+            let badgeClass = 'hms-badge-slate';
+            if (a.status === 'Scheduled') badgeClass = 'hms-badge-blue';
+            else if (a.status === 'Confirmed') badgeClass = 'hms-badge-teal';
+            else if (a.status === 'Completed') badgeClass = 'hms-badge-green';
+            else if (a.status === 'Cancelled' || a.status === 'No-Show') badgeClass = 'hms-badge-red';
+          %>
+          <tr>
+            <td class="fw-semibold"><%= a.appointment_code %></td>
+            <td><%= a.patient_name %></td>
+            <td><%= a.doctor_name %></td>
+            <td><%= formatDate(a.appointment_date) %> &middot; <%= String(a.appointment_time).slice(0, 5) %></td>
+            <td><span class="hms-badge <%= badgeClass %>"><%= a.status %></span></td>
+            <td>
+              <% if (a.invoice_number) { %>
+                <%= formatCurrency(a.bill_total) %> &middot; <span class="text-muted"><%= a.bill_status %></span>
+              <% } else { %>
+                <span class="text-muted">Not billed</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Bottom Summary Row -->
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 p-md-4 h-100">
+      <h2 class="h6 fw-bold mb-3">Top Diagnoses</h2>
+      <% if (topDiagnoses.length === 0) { %>
+        <p class="text-muted small mb-0">No medical records yet.</p>
+      <% } else { %>
+        <div class="vstack gap-2">
+          <% topDiagnoses.forEach(function(diag) { %>
+            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+              <span><%= diag.diagnosis %></span>
+              <span class="fw-semibold"><%= diag.case_count %> <%= diag.case_count === 1 ? 'case' : 'cases' %></span>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 p-md-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Pending Dues</h2>
+        <% if (canAccess('billing')) { %>
+          <a href="/billing?status=Unpaid" class="small text-decoration-none">Manage Billing &rarr;</a>
+        <% } %>
+      </div>
+      <% if (pendingDues.length === 0) { %>
+        <p class="text-muted small mb-0">No outstanding dues.</p>
+      <% } else { %>
+        <div class="vstack gap-2">
+          <% pendingDues.forEach(function(due) { %>
+            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+              <div>
+                <div class="fw-semibold"><%= due.patient_name %></div>
+                <div class="text-muted small"><%= due.invoice_number %> &middot; <%= due.patient_phone %></div>
+              </div>
+              <span class="fw-bold text-danger"><%= formatCurrency(due.balance_due) %></span>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

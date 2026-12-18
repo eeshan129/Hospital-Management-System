@@ -1,0 +1,96 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Create Prescription</h1>
+    <p class="text-muted small mb-0">Create a prescription with an initial medicine; additional medicines can be added on the next screen</p>
+  </div>
+  <a href="/prescriptions" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-danger"><ul class="mb-0 ps-3"><% errors.forEach(function(e) { %><li><%= e %></li><% }); %></ul></div>
+<% } %>
+
+<div class="hms-card p-4">
+  <form action="/prescriptions" method="POST" class="row g-3">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Patient *</label>
+      <select name="patient_id" class="form-select" required>
+        <option value="">Select patient...</option>
+        <% patients.forEach(function(p) { %>
+          <option value="<%= p.patient_id %>" <%= String(formData.patient_id) === String(p.patient_id) ? 'selected' : '' %>><%= p.patient_code %> — <%= p.full_name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Prescribing Doctor *</label>
+      <select name="doctor_id" class="form-select" required>
+        <option value="">Select doctor...</option>
+        <% doctors.forEach(function(d) { %>
+          <option value="<%= d.doctor_id %>" <%= String(formData.doctor_id) === String(d.doctor_id) ? 'selected' : '' %>><%= d.full_name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Medical Record (Optional)</label>
+      <select name="medical_record_id" class="form-select">
+        <option value="">None</option>
+        <% medicalRecords.forEach(function(mr) { %>
+          <option value="<%= mr.record_id %>" <%= String(formData.medical_record_id) === String(mr.record_id) ? 'selected' : '' %>>#<%= mr.record_id %> — <%= mr.patient_name %> (<%= mr.diagnosis %>)</option>
+        <% }); %>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Prescribed Date *</label>
+      <input type="date" name="prescribed_date" class="form-control" value="<%= formData.prescribed_date || '' %>" required>
+    </div>
+    <div class="col-md-9">
+      <label class="form-label fw-semibold small">Prescription Notes</label>
+      <input type="text" name="notes" class="form-control" value="<%= formData.notes || '' %>" placeholder="General pharmacist or patient notes">
+    </div>
+
+    <div class="col-12"><hr class="my-1"><h2 class="h6 fw-bold mt-2">First Prescribed Medicine</h2></div>
+
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Medicine *</label>
+      <select name="medicine_id" class="form-select" required>
+        <option value="">Select medicine...</option>
+        <% medicines.forEach(function(m) { %>
+          <option value="<%= m.medicine_id %>" <%= String(formData.medicine_id) === String(m.medicine_id) ? 'selected' : '' %>>
+            <%= m.medicine_name %> (Stock: <%= m.stock_quantity %> <%= m.unit %>)
+          </option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">Dosage *</label>
+      <input type="text" name="dosage" class="form-control" value="<%= formData.dosage || '' %>" placeholder="500mg" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">Frequency *</label>
+      <input type="text" name="frequency" class="form-control" value="<%= formData.frequency || '' %>" placeholder="Twice daily" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">Duration (Days) *</label>
+      <input type="number" min="1" name="duration_days" class="form-control" value="<%= formData.duration_days || 5 %>" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">Quantity *</label>
+      <input type="number" min="1" name="quantity" class="form-control" value="<%= formData.quantity || 10 %>" required>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold small">Instructions</label>
+      <input type="text" name="instructions" class="form-control" value="<%= formData.instructions || '' %>" placeholder="e.g., Take after meals">
+    </div>
+
+    <div class="col-12 pt-2 d-flex gap-2">
+      <button type="submit" class="btn btn-teal">Create Prescription</button>
+      <a href="/prescriptions" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

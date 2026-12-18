@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= staffMember ? 'Edit Staff Member' : 'Add Staff Member' %></h1>
+    <p class="text-muted small mb-0">Assign department, role, employment terms, and active status</p>
+  </div>
+  <a href="/staff" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-danger"><ul class="mb-0 ps-3"><% errors.forEach(function(e) { %><li><%= e %></li><% }); %></ul></div>
+<% } %>
+
+<div class="hms-card p-4">
+  <form action="<%= staffMember ? `/staff/${staffMember.staff_id}/edit` : '/staff' %>" method="POST" class="row g-3">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Full Name *</label>
+      <input type="text" name="full_name" class="form-control" value="<%= formData.full_name || '' %>" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Job Title / Role *</label>
+      <input type="text" name="job_title" class="form-control" value="<%= formData.job_title || '' %>" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Department</label>
+      <select name="department_id" class="form-select">
+        <option value="">Unassigned</option>
+        <% departments.forEach(function(dept) { %>
+          <option value="<%= dept.department_id %>" <%= String(formData.department_id || '') === String(dept.department_id) ? 'selected' : '' %>><%= dept.department_name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Employment Type *</label>
+      <select name="employment_type" class="form-select" required>
+        <% ['Full-Time', 'Part-Time', 'Contract'].forEach(function(t) { %>
+          <option value="<%= t %>" <%= formData.employment_type === t ? 'selected' : '' %>><%= t %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Status *</label>
+      <select name="status" class="form-select" required>
+        <% ['Active', 'On Leave', 'Inactive'].forEach(function(st) { %>
+          <option value="<%= st %>" <%= formData.status === st ? 'selected' : '' %>><%= st %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Phone *</label>
+      <input type="text" name="phone" class="form-control" value="<%= formData.phone || '' %>" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Email *</label>
+      <input type="email" name="email" class="form-control" value="<%= formData.email || '' %>" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">Hire Date *</label>
+      <input type="date" name="hire_date" class="form-control" value="<%= formData.hire_date || '' %>" required>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label fw-semibold small">Salary (Rs) *</label>
+      <input type="number" step="0.01" min="0" name="salary" class="form-control" value="<%= formData.salary ?? 45000 %>" required>
+    </div>
+    <div class="col-12 pt-2 d-flex gap-2">
+      <button type="submit" class="btn btn-teal"><%= staffMember ? 'Update Staff' : 'Add Staff' %></button>
+      <a href="/staff" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

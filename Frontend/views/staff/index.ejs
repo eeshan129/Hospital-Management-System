@@ -1,0 +1,80 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Staff Management</h1>
+    <p class="text-muted small mb-0">Manage hospital nurses, receptionists, pharmacists, and technicians</p>
+  </div>
+  <a href="/staff/new" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> Add Staff Member</a>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form action="/staff" method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small fw-semibold mb-1">Search Name, Code, or Role</label>
+      <input type="text" name="search" class="form-control" value="<%= filters.search %>" placeholder="e.g., Pharmacist or STF-001">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Department</label>
+      <select name="departmentId" class="form-select">
+        <option value="">All</option>
+        <% departments.forEach(function(dept) { %>
+          <option value="<%= dept.department_id %>" <%= String(filters.departmentId) === String(dept.department_id) ? 'selected' : '' %>><%= dept.department_name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All</option>
+        <% ['Active', 'On Leave', 'Inactive'].forEach(function(st) { %>
+          <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+      <a href="/staff" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Full Name</th>
+          <th>Job Title</th>
+          <th>Department</th>
+          <th>Type</th>
+          <th>Hire Date</th>
+          <th>Salary</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (staffList.length === 0) { %>
+          <tr><td colspan="9" class="text-center text-muted py-4">No staff members found.</td></tr>
+        <% } %>
+        <% staffList.forEach(function(s) { %>
+          <tr>
+            <td class="fw-semibold"><%= s.staff_code %></td>
+            <td class="fw-semibold"><%= s.full_name %></td>
+            <td><%= s.job_title %></td>
+            <td><%= s.department_name %></td>
+            <td><%= s.employment_type %></td>
+            <td><%= formatDate(s.hire_date) %></td>
+            <td><%= formatCurrency(s.salary) %></td>
+            <td><span class="hms-badge <%= s.status === 'Active' ? 'hms-badge-green' : 'hms-badge-amber' %>"><%= s.status %></span></td>
+            <td class="text-end"><a href="/staff/<%= s.staff_id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

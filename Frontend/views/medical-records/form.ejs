@@ -1,0 +1,89 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= record ? `Edit Medical Record #${record.record_id}` : 'Create Medical Record' %></h1>
+    <p class="text-muted small mb-0">Document patient symptoms, clinical diagnosis, and treatment notes</p>
+  </div>
+  <a href="/medical-records" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-danger"><ul class="mb-0 ps-3"><% errors.forEach(function(e) { %><li><%= e %></li><% }); %></ul></div>
+<% } %>
+
+<div class="hms-card p-4">
+  <form action="<%= record ? `/medical-records/${record.record_id}/edit` : '/medical-records' %>" method="POST" class="row g-3">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <% if (!record) { %>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Patient *</label>
+        <select name="patient_id" class="form-select" required>
+          <option value="">Select patient...</option>
+          <% patients.forEach(function(p) { %>
+            <option value="<%= p.patient_id %>" <%= String(formData.patient_id) === String(p.patient_id) ? 'selected' : '' %>>
+              <%= p.patient_code %> — <%= p.full_name %>
+            </option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Doctor *</label>
+        <select name="doctor_id" class="form-select" required>
+          <option value="">Select doctor...</option>
+          <% doctors.forEach(function(d) { %>
+            <option value="<%= d.doctor_id %>" <%= String(formData.doctor_id) === String(d.doctor_id) ? 'selected' : '' %>>
+              <%= d.full_name %> (<%= d.department_name %>)
+            </option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold small">Linked Appointment (Optional)</label>
+        <select name="appointment_id" class="form-select">
+          <option value="">None</option>
+          <% appointments.forEach(function(a) { %>
+            <option value="<%= a.appointment_id %>" <%= String(formData.appointment_id) === String(a.appointment_id) ? 'selected' : '' %>>
+              <%= a.appointment_code %> — <%= a.patient_name %> (<%= formatDate(a.appointment_date) %>)
+            </option>
+          <% }); %>
+        </select>
+      </div>
+    <% } else { %>
+      <div class="col-12">
+        <div class="alert alert-light border small mb-0">
+          Patient: <strong><%= record.patient_name %></strong> &middot; Doctor: <strong><%= record.doctor_name %></strong>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Visit Date *</label>
+      <input type="date" name="visit_date" class="form-control" value="<%= formData.visit_date || '' %>" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Diagnosis *</label>
+      <input type="text" name="diagnosis" class="form-control" value="<%= formData.diagnosis || '' %>" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Follow-up Date</label>
+      <input type="date" name="follow_up_date" class="form-control" value="<%= formData.follow_up_date || '' %>">
+    </div>
+
+    <div class="col-12">
+      <label class="form-label fw-semibold small">Presenting Symptoms *</label>
+      <textarea name="symptoms" rows="2" class="form-control" required><%= formData.symptoms || '' %></textarea>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold small">Treatment Notes *</label>
+      <textarea name="treatment_notes" rows="3" class="form-control" required><%= formData.treatment_notes || '' %></textarea>
+    </div>
+
+    <div class="col-12 pt-2 d-flex gap-2">
+      <button type="submit" class="btn btn-teal"><%= record ? 'Update Record' : 'Save Medical Record' %></button>
+      <a href="/medical-records" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

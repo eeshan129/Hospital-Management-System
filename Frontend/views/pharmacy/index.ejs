@@ -1,0 +1,132 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Pharmacy &amp; Inventory</h1>
+    <p class="text-muted small mb-0">Stock status from <code>vw_pharmacy_stock_status</code> with trigger-enforced non-negative inventory</p>
+  </div>
+  <% if (['Administrator', 'Pharmacist'].includes(currentUser.role_name)) { %>
+    <a href="/pharmacy/new" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> Add Medicine</a>
+  <% } %>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form action="/pharmacy" method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small fw-semibold mb-1">Search Medicine or Manufacturer</label>
+      <input type="text" name="search" class="form-control" value="<%= filters.search %>" placeholder="e.g., Amoxicillin">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Category</label>
+      <select name="category" class="form-select">
+        <option value="">All Categories</option>
+        <% categories.forEach(function(cat) { %>
+          <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Alert Filter</label>
+      <select name="stockFilter" class="form-select">
+        <option value="">All Stock</option>
+        <option value="low" <%= filters.stockFilter === 'low' ? 'selected' : '' %>>Low / Out of Stock</option>
+        <option value="expiring" <%= filters.stockFilter === 'expiring' ? 'selected' : '' %>>Expiring / Expired</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+      <a href="/pharmacy" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Medicine</th>
+          <th>Category</th>
+          <th>Unit Price</th>
+          <th>Stock / Reorder</th>
+          <th>Expiry Date</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (medicines.length === 0) { %>
+          <tr><td colspan="8" class="text-center text-muted py-4">No medicines found.</td></tr>
+        <% } %>
+        <% medicines.forEach(function(m) { %>
+          <%
+            let stockBadge = 'hms-badge-green';
+            if (m.stock_status === 'Low Stock') stockBadge = 'hms-badge-amber';
+            else if (m.stock_status === 'Out of Stock') stockBadge = 'hms-badge-red';
+            let expBadge = 'hms-badge-slate';
+            if (m.expiry_status === 'Expiring Soon') expBadge = 'hms-badge-amber';
+            else if (m.expiry_status === 'Expired') expBadge = 'hms-badge-red';
+          %>
+          <tr>
+            <td class="fw-semibold"><%= m.medicine_code %></td>
+            <td>
+              <a href="/pharmacy/<%= m.medicine_id %>" class="fw-semibold text-decoration-none"><%= m.medicine_name %></a>
+              <div class="small text-muted"><%= m.manufacturer %></div>
+            </td>
+            <td><%= m.category %></td>
+            <td><%= formatCurrency(m.unit_price) %> / <%= m.unit %></td>
+            <td><strong><%= m.stock_quantity %></strong> <span class="text-muted small">(min <%= m.reorder_level %>)</span></td>
+            <td>
+              <%= formatDate(m.expiry_date) %>
+              <% if (m.expiry_status !== 'Valid') { %>
+                <span class="hms-badge <%= expBadge %> ms-1"><%= m.expiry_status %></span>
+              <% } %>
+            </td>
+            <td><span class="hms-badge <%= stockBadge %>"><%= m.stock_status %></span></td>
+            <td class="text-end text-nowrap">
+              <a href="/pharmacy/<%= m.medicine_id %>" class="btn btn-sm btn-outline-teal">Stock / History</a>
+              <% if (['Administrator', 'Pharmacist'].includes(currentUser.role_name)) { %>
+                <a href="/pharmacy/<%= m.medicine_id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="hms-card p-3">
+  <h2 class="h6 fw-bold mb-3">Recent Inventory Movements</h2>
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>Medicine</th>
+          <th>Type</th>
+          <th>Change</th>
+          <th>By</th>
+          <th>Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentTransactions.forEach(function(tx) { %>
+          <tr>
+            <td class="small"><%= formatDateTime(tx.created_at) %></td>
+            <td class="fw-semibold"><%= tx.medicine_name %></td>
+            <td><span class="hms-badge <%= tx.quantity_change > 0 ? 'hms-badge-green' : 'hms-badge-amber' %>"><%= tx.transaction_type %></span></td>
+            <td class="fw-bold <%= tx.quantity_change > 0 ? 'text-success' : 'text-danger' %>">
+              <%= tx.quantity_change > 0 ? `+${tx.quantity_change}` : tx.quantity_change %>
+            </td>
+            <td>@<%= tx.performed_by %></td>
+            <td class="small"><%= tx.reference_note %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

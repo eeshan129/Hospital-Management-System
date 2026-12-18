@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Entity-Relationship Diagram — CityCare HMS</title>
+  <style>
+    @page { size: A3 landscape; margin: 12mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 24px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      width: 1560px;
+    }
+    .hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 3px solid #0d9488;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .hdr h1 { margin: 0; font-size: 22px; color: #0f172a; }
+    .hdr p { margin: 2px 0 0; font-size: 13px; color: #475569; }
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: #334155;
+    }
+    .badge-pk { background: #fef3c7; color: #92400e; font-weight: 700; padding: 1px 5px; border-radius: 3px; font-size: 10px; }
+    .badge-fk { background: #dbeafe; color: #1e40af; font-weight: 700; padding: 1px 5px; border-radius: 3px; font-size: 10px; }
+    .badge-uk { background: #ccfbf1; color: #115e59; font-weight: 700; padding: 1px 5px; border-radius: 3px; font-size: 10px; }
+    svg { display: block; width: 100%; height: auto; }
+    .ent-box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; rx: 8; }
+    .ent-hdr { fill: #0f172a; }
+    .ent-hdr-clin { fill: #0d9488; }
+    .ent-hdr-phar { fill: #1d4ed8; }
+    .ent-hdr-bill { fill: #7c3aed; }
+    .ent-title { fill: #ffffff; font-size: 12.5px; font-weight: 700; }
+    .attr { fill: #1e293b; font-size: 10.8px; font-family: Consolas, monospace; }
+    .rel-line { stroke: #64748b; stroke-width: 1.6; fill: none; }
+    .card-lbl { fill: #0f172a; font-size: 10.5px; font-weight: 700; background: #fff; }
+    .rel-lbl { fill: #475569; font-size: 10px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div>
+      <h1>Entity-Relationship Diagram (ERD) — CityCare Hospital Management System</h1>
+      <p>3NF PostgreSQL Relational Model &middot; 16 Core Hospital Entities + Session Store (Neon PostgreSQL 18.7)</p>
+    </div>
+    <div class="legend">
+      <span><span class="badge-pk">PK</span> Primary Key</span>
+      <span><span class="badge-fk">FK</span> Foreign Key</span>
+      <span><span class="badge-uk">UK</span> Unique Key</span>
+      <span>Notation: Crow's Foot / Cardinality (1 : N, 1 : 0..1)</span>
+    </div>
+  </div>
+
+  <svg viewBox="0 0 1520 960" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+      </marker>
+    </defs>
+
+    <!-- ZONE LABELS -->
+    <rect x="8" y="8" width="1504" height="218" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
+    <text x="20" y="28" font-size="11" font-weight="700" fill="#475569">1. AUTHENTICATION, RBAC &amp; ORGANIZATION</text>
+
+    <rect x="8" y="242" width="1504" height="245" rx="10" fill="#f0fdfa" stroke="#ccfbf1" />
+    <text x="20" y="262" font-size="11" font-weight="700" fill="#0f766e">2. PATIENTS, APPOINTMENTS &amp; CLINICAL RECORDS</text>
+
+    <rect x="8" y="503" width="1504" height="218" rx="10" fill="#eff6ff" stroke="#dbeafe" />
+    <text x="20" y="523" font-size="11" font-weight="700" fill="#1d4ed8">3. PRESCRIPTIONS &amp; PHARMACY INVENTORY</text>
+
+    <rect x="8" y="737" width="1504" height="215" rx="10" fill="#faf5ff" stroke="#e9d5ff" />
+    <text x="20" y="757" font-size="11" font-weight="700" fill="#6d28d9">4. BILLING, PAYMENTS &amp; AUDIT LOGGING</text>
+
+    <!-- ROW 1 ENTITIES -->
+    <!-- ROLES -->
+    <g transform="translate(30,42)">
+      <rect width="230" height="115" class="ent-box" />
+      <rect width="230" height="28" rx="6" class="ent-hdr" />
+      <text x="12" y="19" class="ent-title">ROLES</text>
+      <text x="12" y="48" class="attr">PK role_id (SERIAL)</text>
+      <text x="12" y="66" class="attr">UK role_name (VARCHAR)</text>
+      <text x="12" y="84" class="attr">   description (TEXT)</text>
+      <text x="12" y="102" class="attr">   created_at (TIMESTAMPTZ)</text>
+    </g>
+
+    <!-- USERS -->
+    <g transform="translate(340,36)">
+      <rect width="250" height="165" class="ent-box" />
+      <rect width="250" height="28" rx="6" class="ent-hdr" />
+      <text x="12" y="19" class="ent-title">USERS</text>
+      <text x="12" y="48" class="attr">PK user_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK username (VARCHAR)</text>
+      <text x="12" y="82" class="attr">UK email (VARCHAR)</text>
+      <text x="12" y="99" class="attr">   password_hash (VARCHAR)</text>
+      <text x="12" y="116" class="attr">   full_name (VARCHAR)</text>
+      <text x="12" y="133" class="attr">FK role_id -&gt; roles</text>
+      <text x="12" y="150" class="attr">   is_active, last_login_at</text>
+    </g>
+
+    <!-- STAFF -->
+    <g transform="translate(675,36)">
+      <rect width="255" height="168" class="ent-box" />
+      <rect width="255" height="28" rx="6" class="ent-hdr" />
+      <text x="12" y="19" class="ent-title">STAFF</text>
+      <text x="12" y="48" class="attr">PK staff_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK staff_code (VARCHAR)</text>
+      <text x="12" y="82" class="attr">FK user_id -&gt; users (0..1)</text>
+      <text x="12" y="99" class="attr">FK department_id -&gt; depts</text>
+      <text x="12" y="116" class="attr">   full_name, job_title</text>
+      <text x="12" y="133" class="attr">   employment_type, salary</text>
+      <text x="12" y="150" class="attr">   hire_date, status, email</text>
+    </g>
+
+    <!-- DEPARTMENTS -->
+    <g transform="translate(1015,42)">
+      <rect width="240" height="150" class="ent-box" />
+      <rect width="240" height="28" rx="6" class="ent-hdr" />
+      <text x="12" y="19" class="ent-title">DEPARTMENTS</text>
+      <text x="12" y="48" class="attr">PK department_id (SERIAL)</text>
+      <text x="12" y="66" class="attr">UK department_code</text>
+      <text x="12" y="84" class="attr">UK department_name</text>
+      <text x="12" y="102" class="attr">   floor_location</text>
+      <text x="12" y="120" class="attr">   contact_extension</text>
+      <text x="12" y="138" class="attr">   is_active, description</text>
+    </g>
+
+    <!-- USER_SESSIONS -->
+    <g transform="translate(1310,55)">
+      <rect width="185" height="105" class="ent-box" />
+      <rect width="185" height="28" rx="6" class="ent-hdr" />
+      <text x="12" y="19" class="ent-title">USER_SESSIONS</text>
+      <text x="12" y="48" class="attr">PK sid (VARCHAR)</text>
+      <text x="12" y="66" class="attr">   sess (JSON)</text>
+      <text x="12" y="84" class="attr">   expire (TIMESTAMP)</text>
+    </g>
+
+    <!-- ROW 2 ENTITIES -->
+    <!-- PATIENTS -->
+    <g transform="translate(30,275)">
+      <rect width="255" height="192" class="ent-box" />
+      <rect width="255" height="28" rx="6" class="ent-hdr-clin" />
+      <text x="12" y="19" class="ent-title">PATIENTS</text>
+      <text x="12" y="48" class="attr">PK patient_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK patient_code (SEQ)</text>
+      <text x="12" y="82" class="attr">   full_name, date_of_birth</text>
+      <text x="12" y="99" class="attr">   gender, blood_group</text>
+      <text x="12" y="116" class="attr">   phone, email, address</text>
+      <text x="12" y="133" class="attr">   emergency_contact_name</text>
+      <text x="12" y="150" class="attr">   emergency_contact_phone</text>
+      <text x="12" y="167" class="attr">   allergies, timestamps</text>
+    </g>
+
+    <!-- APPOINTMENTS -->
+    <g transform="translate(405,275)">
+      <rect width="280" height="192" class="ent-box" />
+      <rect width="280" height="28" rx="6" class="ent-hdr-clin" />
+      <text x="12" y="19" class="ent-title">APPOINTMENTS</text>
+      <text x="12" y="48" class="attr">PK appointment_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK appointment_code (SEQ)</text>
+      <text x="12" y="82" class="attr">FK patient_id -&gt; patients</text>
+      <text x="12" y="99" class="attr">FK doctor_id -&gt; doctors</text>
+      <text x="12" y="116" class="attr">FK booked_by_user_id -&gt; users</text>
+      <text x="12" y="133" class="attr">   appointment_date, time</text>
+      <text x="12" y="150" class="attr">   status (CHECK), reason</text>
+      <text x="12" y="167" class="attr">UK active_slot(doc,date,time)</text>
+    </g>
+
+    <!-- DOCTORS -->
+    <g transform="translate(805,275)">
+      <rect width="275" height="192" class="ent-box" />
+      <rect width="275" height="28" rx="6" class="ent-hdr-clin" />
+      <text x="12" y="19" class="ent-title">DOCTORS</text>
+      <text x="12" y="48" class="attr">PK doctor_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK doctor_code, license_no</text>
+      <text x="12" y="82" class="attr">FK user_id -&gt; users (0..1)</text>
+      <text x="12" y="99" class="attr">FK department_id -&gt; depts</text>
+      <text x="12" y="116" class="attr">   full_name, specialization</text>
+      <text x="12" y="133" class="attr">   qualification, email, phone</text>
+      <text x="12" y="150" class="attr">   consultation_fee (&gt;=0)</text>
+      <text x="12" y="167" class="attr">   shift_start, shift_end, avail</text>
+    </g>
+
+    <!-- MEDICAL RECORDS -->
+    <g transform="translate(1190,275)">
+      <rect width="295" height="185" class="ent-box" />
+      <rect width="295" height="28" rx="6" class="ent-hdr-clin" />
+      <text x="12" y="19" class="ent-title">MEDICAL_RECORDS</text>
+      <text x="12" y="48" class="attr">PK record_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">FK patient_id -&gt; patients</text>
+      <text x="12" y="82" class="attr">FK doctor_id -&gt; doctors</text>
+      <text x="12" y="99" class="attr">FK appointment_id (UK, 0..1)</text>
+      <text x="12" y="116" class="attr">   visit_date, follow_up_date</text>
+      <text x="12" y="133" class="attr">   diagnosis (VARCHAR)</text>
+      <text x="12" y="150" class="attr">   symptoms, treatment_notes</text>
+    </g>
+
+    <!-- ROW 3 ENTITIES -->
+    <!-- PRESCRIPTIONS -->
+    <g transform="translate(30,536)">
+      <rect width="275" height="168" class="ent-box" />
+      <rect width="275" height="28" rx="6" class="ent-hdr-phar" />
+      <text x="12" y="19" class="ent-title">PRESCRIPTIONS</text>
+      <text x="12" y="48" class="attr">PK prescription_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK prescription_code (SEQ)</text>
+      <text x="12" y="82" class="attr">FK patient_id -&gt; patients</text>
+      <text x="12" y="99" class="attr">FK doctor_id -&gt; doctors</text>
+      <text x="12" y="116" class="attr">FK medical_record_id</text>
+      <text x="12" y="133" class="attr">   prescribed_date, notes</text>
+      <text x="12" y="150" class="attr">   status (Pending/Dispensed)</text>
+    </g>
+
+    <!-- PRESCRIPTION ITEMS -->
+    <g transform="translate(405,536)">
+      <rect width="280" height="168" class="ent-box" />
+      <rect width="280" height="28" rx="6" class="ent-hdr-phar" />
+      <text x="12" y="19" class="ent-title">PRESCRIPTION_ITEMS</text>
+      <text x="12" y="48" class="attr">PK prescription_item_id</text>
+      <text x="12" y="65" class="attr">FK prescription_id (CASCADE)</text>
+      <text x="12" y="82" class="attr">FK medicine_id -&gt; medicines</text>
+      <text x="12" y="99" class="attr">   dosage, frequency</text>
+      <text x="12" y="116" class="attr">   duration_days (&gt;0)</text>
+      <text x="12" y="133" class="attr">   quantity (&gt;0), instructions</text>
+      <text x="12" y="150" class="attr">UK (prescription_id, med_id)</text>
+    </g>
+
+    <!-- MEDICINES -->
+    <g transform="translate(795,536)">
+      <rect width="280" height="172" class="ent-box" />
+      <rect width="280" height="28" rx="6" class="ent-hdr-phar" />
+      <text x="12" y="19" class="ent-title">MEDICINES</text>
+      <text x="12" y="48" class="attr">PK medicine_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK medicine_code, med_name</text>
+      <text x="12" y="82" class="attr">   category, manufacturer</text>
+      <text x="12" y="99" class="attr">   unit, unit_price (&gt;=0)</text>
+      <text x="12" y="116" class="attr">   stock_quantity (&gt;=0)</text>
+      <text x="12" y="133" class="attr">   reorder_level (&gt;=0)</text>
+      <text x="12" y="150" class="attr">   expiry_date (DATE)</text>
+    </g>
+
+    <!-- INVENTORY TRANSACTIONS -->
+    <g transform="translate(1190,536)">
+      <rect width="295" height="168" class="ent-box" />
+      <rect width="295" height="28" rx="6" class="ent-hdr-phar" />
+      <text x="12" y="19" class="ent-title">INVENTORY_TRANSACTIONS</text>
+      <text x="12" y="48" class="attr">PK transaction_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">FK medicine_id -&gt; medicines</text>
+      <text x="12" y="82" class="attr">FK performed_by_user_id</text>
+      <text x="12" y="99" class="attr">FK prescription_id</text>
+      <text x="12" y="116" class="attr">   transaction_type (CHECK)</text>
+      <text x="12" y="133" class="attr">   quantity_change (&lt;&gt;0)</text>
+      <text x="12" y="150" class="attr">   reference_note, created_at</text>
+    </g>
+
+    <!-- ROW 4 ENTITIES -->
+    <!-- BILLS -->
+    <g transform="translate(30,770)">
+      <rect width="285" height="168" class="ent-box" />
+      <rect width="285" height="28" rx="6" class="ent-hdr-bill" />
+      <text x="12" y="19" class="ent-title">BILLS</text>
+      <text x="12" y="48" class="attr">PK bill_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK invoice_number (SEQ)</text>
+      <text x="12" y="82" class="attr">FK patient_id -&gt; patients</text>
+      <text x="12" y="99" class="attr">FK appointment_id, user_id</text>
+      <text x="12" y="116" class="attr">   bill_date, due_date</text>
+      <text x="12" y="133" class="attr">   total_amount, paid_amount</text>
+      <text x="12" y="150" class="attr">   status (Unpaid/Partial/Paid)</text>
+    </g>
+
+    <!-- BILL ITEMS -->
+    <g transform="translate(415,770)">
+      <rect width="290" height="160" class="ent-box" />
+      <rect width="290" height="28" rx="6" class="ent-hdr-bill" />
+      <text x="12" y="19" class="ent-title">BILL_ITEMS</text>
+      <text x="12" y="48" class="attr">PK bill_item_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">FK bill_id -&gt; bills (CASCADE)</text>
+      <text x="12" y="82" class="attr">   item_type (CHECK)</text>
+      <text x="12" y="99" class="attr">   description (VARCHAR)</text>
+      <text x="12" y="116" class="attr">   quantity (&gt;0), unit_price</text>
+      <text x="12" y="133" class="attr">   line_total (GENERATED)</text>
+    </g>
+
+    <!-- PAYMENTS -->
+    <g transform="translate(805,770)">
+      <rect width="280" height="160" class="ent-box" />
+      <rect width="280" height="28" rx="6" class="ent-hdr-bill" />
+      <text x="12" y="19" class="ent-title">PAYMENTS</text>
+      <text x="12" y="48" class="attr">PK payment_id (SERIAL)</text>
+      <text x="12" y="65" class="attr">UK payment_reference (SEQ)</text>
+      <text x="12" y="82" class="attr">FK bill_id -&gt; bills (RESTRICT)</text>
+      <text x="12" y="99" class="attr">FK received_by_user_id</text>
+      <text x="12" y="116" class="attr">   amount (&gt;0), payment_method</text>
+      <text x="12" y="133" class="attr">   payment_date, notes</text>
+    </g>
+
+    <!-- AUDIT LOGS -->
+    <g transform="translate(1190,770)">
+      <rect width="295" height="165" class="ent-box" />
+      <rect width="295" height="28" rx="6" class="ent-hdr-bill" />
+      <text x="12" y="19" class="ent-title">AUDIT_LOGS</text>
+      <text x="12" y="48" class="attr">PK audit_id (BIGSERIAL)</text>
+      <text x="12" y="65" class="attr">FK user_id -&gt; users</text>
+      <text x="12" y="82" class="attr">   username, action</text>
+      <text x="12" y="99" class="attr">   table_name, record_id</text>
+      <text x="12" y="116" class="attr">   old_values (JSONB)</text>
+      <text x="12" y="133" class="attr">   new_values (JSONB)</text>
+      <text x="12" y="150" class="attr">   details, created_at</text>
+    </g>
+
+    <!-- RELATIONSHIP CONNECTORS -->
+    <!-- roles -> users -->
+    <path d="M 260 100 L 340 100" class="rel-line" marker-end="url(#arrow)" />
+    <text x="272" y="92" class="card-lbl">1 : N</text>
+
+    <!-- users -> staff -->
+    <path d="M 590 100 L 675 100" class="rel-line" marker-end="url(#arrow)" />
+    <text x="605" y="92" class="card-lbl">1 : 0..1</text>
+
+    <!-- departments -> staff -->
+    <path d="M 1015 110 L 930 110" class="rel-line" marker-end="url(#arrow)" />
+    <text x="955" y="102" class="card-lbl">1 : N</text>
+
+    <!-- departments -> doctors -->
+    <path d="M 1135 192 L 1135 232 L 940 232 L 940 275" class="rel-line" marker-end="url(#arrow)" />
+    <text x="1030" y="226" class="card-lbl">1 : N (employs)</text>
+
+    <!-- patients -> appointments -->
+    <path d="M 285 370 L 405 370" class="rel-line" marker-end="url(#arrow)" />
+    <text x="320" y="362" class="card-lbl">1 : N</text>
+
+    <!-- doctors -> appointments -->
+    <path d="M 805 370 L 685 370" class="rel-line" marker-end="url(#arrow)" />
+    <text x="728" y="362" class="card-lbl">1 : N</text>
+
+    <!-- doctors -> medical_records -->
+    <path d="M 1080 370 L 1190 370" class="rel-line" marker-end="url(#arrow)" />
+    <text x="1115" y="362" class="card-lbl">1 : N</text>
+
+    <!-- prescriptions -> prescription_items -->
+    <path d="M 305 620 L 405 620" class="rel-line" marker-end="url(#arrow)" />
+    <text x="330" y="612" class="card-lbl">1 : N</text>
+
+    <!-- medicines -> prescription_items -->
+    <path d="M 795 620 L 685 620" class="rel-line" marker-end="url(#arrow)" />
+    <text x="725" y="612" class="card-lbl">1 : N</text>
+
+    <!-- medicines -> inventory_transactions -->
+    <path d="M 1075 620 L 1190 620" class="rel-line" marker-end="url(#arrow)" />
+    <text x="1112" y="612" class="card-lbl">1 : N</text>
+
+    <!-- bills -> bill_items -->
+    <path d="M 315 850 L 415 850" class="rel-line" marker-end="url(#arrow)" />
+    <text x="342" y="842" class="card-lbl">1 : N</text>
+
+    <!-- bills -> payments -->
+    <path d="M 315 795 L 360 795 L 360 755 L 945 755 L 945 770" class="rel-line" marker-end="url(#arrow)" />
+    <text x="615" y="750" class="card-lbl">1 : N (settled by)</text>
+
+    <!-- patients -> prescriptions & bills (vertical left rail) -->
+    <path d="M 155 467 L 155 536" class="rel-line" marker-end="url(#arrow)" />
+    <text x="163" y="510" class="card-lbl">1 : N</text>
+    <path d="M 155 704 L 155 770" class="rel-line" marker-end="url(#arrow)" />
+    <text x="163" y="746" class="card-lbl">1 : N (billed)</text>
+  </svg>
+</body>
+</html>

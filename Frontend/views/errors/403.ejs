@@ -1,0 +1,18 @@
+<%- include('../partials/header') %>
+
+<div class="hms-card p-5 text-center mx-auto" style="max-width: 580px;">
+  <div class="display-6 fw-bold text-danger mb-2">403 — Access Denied</div>
+  <p class="text-muted mb-3">
+    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+      <%= errorMessage %>
+    <% } else { %>
+      Your role (<strong><%= currentUser ? currentUser.role_name : 'Guest' %></strong>) does not have permission to access this module.
+    <% } %>
+  </p>
+  <% if (requiredRoles && requiredRoles.length) { %>
+    <p class="small text-muted mb-4">Permitted roles: <%= requiredRoles.join(', ') %></p>
+  <% } %>
+  <a href="/dashboard" class="btn btn-teal">Return to Dashboard</a>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Book Appointment</h1>
+    <p class="text-muted small mb-0">Uses PostgreSQL transaction &amp; <code>fn_check_appointment_availability()</code> to prevent double-booking</p>
+  </div>
+  <a href="/appointments" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-danger"><ul class="mb-0 ps-3"><% errors.forEach(function(e) { %><li><%= e %></li><% }); %></ul></div>
+<% } %>
+
+<div class="hms-card p-4">
+  <form action="/appointments" method="POST" class="row g-3">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Patient *</label>
+      <select name="patient_id" class="form-select" required>
+        <option value="">Select patient...</option>
+        <% patients.forEach(function(p) { %>
+          <option value="<%= p.patient_id %>" <%= String(formData.patient_id) === String(p.patient_id) ? 'selected' : '' %>>
+            <%= p.patient_code %> — <%= p.full_name %> (<%= p.phone %>)
+          </option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Doctor *</label>
+      <select name="doctor_id" class="form-select" required>
+        <option value="">Select available doctor...</option>
+        <% doctors.forEach(function(d) { %>
+          <option value="<%= d.doctor_id %>" <%= String(formData.doctor_id) === String(d.doctor_id) ? 'selected' : '' %>>
+            <%= d.full_name %> — <%= d.department_name %> (<%= String(d.shift_start).slice(0,5) %>-<%= String(d.shift_end).slice(0,5) %>, <%= formatCurrency(d.consultation_fee) %>)
+          </option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Appointment Date *</label>
+      <input type="date" name="appointment_date" class="form-control" value="<%= formData.appointment_date || '' %>" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Appointment Time *</label>
+      <input type="time" name="appointment_time" class="form-control" value="<%= formData.appointment_time || '10:00' %>" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Reason for Visit *</label>
+      <input type="text" name="reason" class="form-control" value="<%= formData.reason || '' %>" placeholder="e.g., Routine cardiac checkup" required>
+    </div>
+    <div class="col-12">
+      <label class="form-label fw-semibold small">Notes</label>
+      <textarea name="notes" rows="2" class="form-control"><%= formData.notes || '' %></textarea>
+    </div>
+    <div class="col-12 pt-2 d-flex gap-2">
+      <button type="submit" class="btn btn-teal">Book Appointment</button>
+      <a href="/appointments" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

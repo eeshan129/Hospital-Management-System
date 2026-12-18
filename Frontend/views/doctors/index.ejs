@@ -1,0 +1,90 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Doctor Management</h1>
+    <p class="text-muted small mb-0">View specialists, department assignments, consultation fees, and shift availability</p>
+  </div>
+  <% if (currentUser.role_name === 'Administrator') { %>
+    <a href="/doctors/new" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> Add Doctor</a>
+  <% } %>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form action="/doctors" method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label small fw-semibold mb-1">Search Name, Code, or Specialization</label>
+      <input type="text" name="search" class="form-control" value="<%= filters.search %>" placeholder="e.g., Cardiology or Ahmed">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Department</label>
+      <select name="departmentId" class="form-select">
+        <option value="">All Departments</option>
+        <% departments.forEach(function(dept) { %>
+          <option value="<%= dept.department_id %>" <%= String(filters.departmentId) === String(dept.department_id) ? 'selected' : '' %>><%= dept.department_name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Availability</label>
+      <select name="availableOnly" class="form-select">
+        <option value="">All</option>
+        <option value="1" <%= filters.availableOnly === '1' ? 'selected' : '' %>>Available Only</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+      <a href="/doctors" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Doctor</th>
+          <th>Department</th>
+          <th>Specialization</th>
+          <th>Schedule</th>
+          <th>Fee</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (doctors.length === 0) { %>
+          <tr><td colspan="8" class="text-center text-muted py-4">No doctors found.</td></tr>
+        <% } %>
+        <% doctors.forEach(function(d) { %>
+          <tr>
+            <td class="fw-semibold"><%= d.doctor_code %></td>
+            <td>
+              <a href="/doctors/<%= d.doctor_id %>" class="fw-semibold text-decoration-none"><%= d.full_name %></a>
+              <div class="small text-muted"><%= d.qualification %></div>
+            </td>
+            <td><%= d.department_name %></td>
+            <td><%= d.specialization %></td>
+            <td><%= d.available_days %> (<%= String(d.shift_start).slice(0,5) %>-<%= String(d.shift_end).slice(0,5) %>)</td>
+            <td><%= formatCurrency(d.consultation_fee) %></td>
+            <td>
+              <span class="hms-badge <%= d.is_available ? 'hms-badge-green' : 'hms-badge-red' %>">
+                <%= d.is_available ? 'Available' : 'Unavailable' %>
+              </span>
+            </td>
+            <td class="text-end text-nowrap">
+              <a href="/doctors/<%= d.doctor_id %>" class="btn btn-sm btn-outline-teal">Schedule</a>
+              <% if (currentUser.role_name === 'Administrator') { %>
+                <a href="/doctors/<%= d.doctor_id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

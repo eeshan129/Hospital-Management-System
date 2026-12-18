@@ -1,0 +1,87 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Patient Management</h1>
+    <p class="text-muted small mb-0">Search, register, and inspect patient demographics and clinical histories</p>
+  </div>
+  <% if (['Administrator', 'Receptionist'].includes(currentUser.role_name)) { %>
+    <a href="/patients/new" class="btn btn-teal">
+      <i class="bi bi-person-plus me-1"></i> Register Patient
+    </a>
+  <% } %>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form action="/patients" method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-md-5">
+      <label class="form-label small fw-semibold mb-1">Search (Code, Name, or Phone)</label>
+      <input type="text" name="search" class="form-control" value="<%= filters.search %>" placeholder="e.g., PAT-2026 or Ali Khan">
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Gender</label>
+      <select name="gender" class="form-select">
+        <option value="">All</option>
+        <option value="Male" <%= filters.gender === 'Male' ? 'selected' : '' %>>Male</option>
+        <option value="Female" <%= filters.gender === 'Female' ? 'selected' : '' %>>Female</option>
+        <option value="Other" <%= filters.gender === 'Other' ? 'selected' : '' %>>Other</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-2">
+      <label class="form-label small fw-semibold mb-1">Blood Group</label>
+      <select name="bloodGroup" class="form-select">
+        <option value="">All</option>
+        <% ['A+','A-','B+','B-','AB+','AB-','O+','O-'].forEach(function(bg) { %>
+          <option value="<%= bg %>" <%= filters.bloodGroup === bg ? 'selected' : '' %>><%= bg %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-teal flex-grow-1">Search</button>
+      <a href="/patients" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Patient ID</th>
+          <th>Full Name</th>
+          <th>Gender / DOB</th>
+          <th>Blood</th>
+          <th>Phone</th>
+          <th>Visits</th>
+          <th>Records</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (patients.length === 0) { %>
+          <tr><td colspan="8" class="text-center text-muted py-4">No patients matched your search.</td></tr>
+        <% } %>
+        <% patients.forEach(function(p) { %>
+          <tr>
+            <td class="fw-semibold"><%= p.patient_code %></td>
+            <td><a href="/patients/<%= p.patient_id %>" class="text-decoration-none fw-semibold"><%= p.full_name %></a></td>
+            <td><%= p.gender %> &middot; <%= formatDate(p.date_of_birth) %></td>
+            <td><span class="hms-badge hms-badge-slate"><%= p.blood_group || 'N/A' %></span></td>
+            <td><%= p.phone %></td>
+            <td><%= p.appointment_count %></td>
+            <td><%= p.record_count %></td>
+            <td class="text-end text-nowrap">
+              <a href="/patients/<%= p.patient_id %>" class="btn btn-sm btn-outline-teal">View</a>
+              <% if (['Administrator', 'Receptionist'].includes(currentUser.role_name)) { %>
+                <a href="/patients/<%= p.patient_id %>/edit" class="btn btn-sm btn-outline-secondary">Edit</a>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

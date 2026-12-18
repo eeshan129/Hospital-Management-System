@@ -1,0 +1,274 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Reports &amp; Advanced DBMS Analytics</h1>
+    <p class="text-muted small mb-0">Live PostgreSQL JOINs, Subqueries, Views, and PL/pgSQL Cursors</p>
+  </div>
+  <form action="/reports" method="GET" class="d-flex gap-2 align-items-center">
+    <label class="small fw-semibold text-muted mb-0 text-nowrap">Report Date:</label>
+    <input type="date" name="date" class="form-control form-control-sm" value="<%= targetDate %>">
+    <button type="submit" class="btn btn-sm btn-teal">Apply</button>
+  </form>
+</div>
+
+<!-- Patient Demographics Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3"><div class="hms-kpi-card"><div class="hms-kpi-label">Total Patients</div><div class="hms-kpi-value fs-4"><%= patientStats.total_patients %></div></div></div>
+  <div class="col-6 col-md-3"><div class="hms-kpi-card"><div class="hms-kpi-label">Male / Female / Other</div><div class="hms-kpi-value fs-5"><%= patientStats.male_count %> / <%= patientStats.female_count %> / <%= patientStats.other_count %></div></div></div>
+  <div class="col-6 col-md-3"><div class="hms-kpi-card"><div class="hms-kpi-label">Average Patient Age</div><div class="hms-kpi-value fs-4"><%= patientStats.average_age || 0 %> yrs</div></div></div>
+  <div class="col-6 col-md-3"><div class="hms-kpi-card"><div class="hms-kpi-label">Low-Stock / Expiring Meds</div><div class="hms-kpi-value fs-4 text-danger"><%= lowStockMedicines.length %></div></div></div>
+</div>
+
+<!-- 1. Daily Appointments & Cursor Doctor Summary -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-1">Daily Appointments (<%= targetDate %>)</h2>
+      <p class="small text-muted mb-3">Queried via <code>vw_patient_appointment_history</code></p>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Time</th><th>Patient</th><th>Doctor</th><th>Status</th></tr></thead>
+          <tbody>
+            <% if (dailyAppointments.length === 0) { %>
+              <tr><td colspan="4" class="text-center text-muted py-3">No appointments on <%= targetDate %>.</td></tr>
+            <% } %>
+            <% dailyAppointments.forEach(function(a) { %>
+              <tr>
+                <td><%= String(a.appointment_time).slice(0,5) %></td>
+                <td><%= a.patient_name %></td>
+                <td><%= a.doctor_name %></td>
+                <td><span class="hms-badge hms-badge-blue"><%= a.status %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-1">Daily Doctor Summary (PL/pgSQL Cursor)</h2>
+      <p class="small text-muted mb-3">Executed via <code>fn_cursor_daily_doctor_summary('<%= targetDate %>')</code></p>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Doctor</th><th>Dept</th><th>Sched</th><th>Done</th><th>Workload</th></tr></thead>
+          <tbody>
+            <% cursorDoctorDaily.forEach(function(row) { %>
+              <tr>
+                <td class="fw-semibold"><%= row.doctor_name %></td>
+                <td><%= row.department_name %></td>
+                <td><%= row.scheduled_count %></td>
+                <td><%= row.completed_count %></td>
+                <td><span class="hms-badge hms-badge-teal"><%= row.workload_label %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Monthly Appointments & Doctor Workload -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-5">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Monthly Appointments</h2>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Month</th><th>Total</th><th>Done</th><th>Pending</th><th>Cancelled</th></tr></thead>
+          <tbody>
+            <% monthlyAppointments.forEach(function(m) { %>
+              <tr>
+                <td class="fw-semibold"><%= m.month_label %></td>
+                <td><%= m.total_count %></td>
+                <td class="text-success"><%= m.completed_count %></td>
+                <td class="text-primary"><%= m.pending_count %></td>
+                <td class="text-danger"><%= m.cancelled_count %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-7">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Doctor Workload &amp; Collected Revenue</h2>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Doctor</th><th>Department</th><th>Total Visits</th><th>Completed</th><th>Revenue</th></tr></thead>
+          <tbody>
+            <% doctorWorkload.forEach(function(dw) { %>
+              <tr>
+                <td class="fw-semibold"><%= dw.doctor_name %></td>
+                <td><%= dw.department_name %></td>
+                <td><%= dw.total_appointments %></td>
+                <td><%= dw.completed_appointments %></td>
+                <td class="fw-semibold"><%= formatCurrency(dw.collected_revenue) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Department Performance (RIGHT JOIN) & Revenue by Method -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-7">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-1">Department Performance (RIGHT JOIN)</h2>
+      <p class="small text-muted mb-3">Includes all departments even when appointment count is zero</p>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Department</th><th>Floor</th><th>Doctors</th><th>Staff</th><th>Visits</th><th>Revenue</th></tr></thead>
+          <tbody>
+            <% departmentPerformance.forEach(function(dp) { %>
+              <tr>
+                <td class="fw-semibold"><%= dp.department_name %></td>
+                <td class="small"><%= dp.floor_location %></td>
+                <td><%= dp.doctor_count %></td>
+                <td><%= dp.staff_count %></td>
+                <td><%= dp.appointment_count %></td>
+                <td class="fw-semibold"><%= formatCurrency(dp.total_revenue) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Revenue Report (By Month &amp; Method)</h2>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Month</th><th>Method</th><th>Payments</th><th>Collected</th></tr></thead>
+          <tbody>
+            <% revenueReport.forEach(function(rv) { %>
+              <tr>
+                <td><%= rv.month_label %></td>
+                <td><%= rv.payment_method %></td>
+                <td><%= rv.payment_count %></td>
+                <td class="fw-bold text-success"><%= formatCurrency(rv.total_collected) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. Outstanding Payments & Cursor Bill Aging -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-1">Outstanding Bills Aging (PL/pgSQL Cursor)</h2>
+      <p class="small text-muted mb-3">Executed via <code>fn_cursor_outstanding_bill_aging()</code> using <code>OPEN / FETCH / CLOSE</code></p>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Invoice</th><th>Patient</th><th>Balance</th><th>Aging Bucket</th></tr></thead>
+          <tbody>
+            <% if (cursorBillAging.length === 0) { %>
+              <tr><td colspan="4" class="text-center text-muted py-3">No outstanding bills.</td></tr>
+            <% } %>
+            <% cursorBillAging.forEach(function(cb) { %>
+              <tr>
+                <td class="fw-semibold">
+                  <% if (canAccess('billing')) { %>
+                    <a href="/billing/<%= cb.bill_id %>" class="text-decoration-none"><%= cb.invoice_number %></a>
+                  <% } else { %>
+                    <%= cb.invoice_number %>
+                  <% } %>
+                </td>
+                <td><%= cb.patient_name %></td>
+                <td class="fw-bold text-danger"><%= formatCurrency(cb.balance_due) %></td>
+                <td><span class="hms-badge <%= cb.days_past_due > 0 ? 'hms-badge-red' : 'hms-badge-amber' %>"><%= cb.aging_bucket %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-1">Above-Average Billed Patients (Subquery Report)</h2>
+      <p class="small text-muted mb-3">Uses correlated + scalar subqueries comparing patient totals to hospital average</p>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Code</th><th>Patient</th><th>Visits</th><th>Total Billed</th></tr></thead>
+          <tbody>
+            <% highValuePatients.forEach(function(hp) { %>
+              <tr>
+                <td class="fw-semibold"><%= hp.patient_code %></td>
+                <td><%= hp.full_name %></td>
+                <td><%= hp.visit_count %></td>
+                <td class="fw-bold"><%= formatCurrency(hp.total_billed) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. Low-Stock & Pharmacy Stock Status -->
+<div class="row g-4">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Low-Stock &amp; Expiring Medicines Alert</h2>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Medicine</th><th>Stock</th><th>Reorder</th><th>Expiry</th><th>Status</th></tr></thead>
+          <tbody>
+            <% if (lowStockMedicines.length === 0) { %>
+              <tr><td colspan="5" class="text-center text-muted py-3">All stock levels and expiry dates healthy.</td></tr>
+            <% } %>
+            <% lowStockMedicines.forEach(function(lm) { %>
+              <tr>
+                <td class="fw-semibold"><%= lm.medicine_name %></td>
+                <td class="fw-bold text-danger"><%= lm.stock_quantity %></td>
+                <td><%= lm.reorder_level %></td>
+                <td><%= formatDate(lm.expiry_date) %></td>
+                <td><span class="hms-badge hms-badge-amber"><%= lm.stock_status %> / <%= lm.expiry_status %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Complete Pharmacy Stock Valuation</h2>
+      <div class="table-responsive">
+        <table class="table hms-table mb-0">
+          <thead><tr><th>Medicine</th><th>Stock</th><th>Unit Price</th><th>Total Value</th></tr></thead>
+          <tbody>
+            <% pharmacyStock.forEach(function(ps) { %>
+              <tr>
+                <td class="fw-semibold"><%= ps.medicine_name %></td>
+                <td><%= ps.stock_quantity %> <%= ps.unit %></td>
+                <td><%= formatCurrency(ps.unit_price) %></td>
+                <td class="fw-semibold"><%= formatCurrency(ps.inventory_value) %></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

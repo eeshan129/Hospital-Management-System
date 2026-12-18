@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+
+<div class="mb-4">
+  <h1 class="h3 fw-bold mb-1">Audit Logs</h1>
+  <p class="text-muted small mb-0">Trigger-captured database audit trail + authentication events (latest 100 entries)</p>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form action="/audit-logs" method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Table</label>
+      <select name="tableName" class="form-select">
+        <option value="">All Tables</option>
+        <% ['users', 'patients', 'doctors', 'appointments', 'prescriptions', 'bills', 'payments', 'inventory_transactions'].forEach(function(t) { %>
+          <option value="<%= t %>" <%= filters.tableName === t ? 'selected' : '' %>><%= t %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Action</label>
+      <select name="action" class="form-select">
+        <option value="">All Actions</option>
+        <% ['LOGIN', 'LOGOUT', 'INSERT', 'UPDATE', 'DELETE', 'CREATE_USER', 'UPDATE_USER_STATUS'].forEach(function(act) { %>
+          <option value="<%= act %>" <%= filters.action === act ? 'selected' : '' %>><%= act %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Username</label>
+      <input type="text" name="username" class="form-control" value="<%= filters.username %>" placeholder="admin, dr.ahmed...">
+    </div>
+    <div class="col-12 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+      <a href="/audit-logs" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Timestamp</th>
+          <th>User</th>
+          <th>Action</th>
+          <th>Table</th>
+          <th>Record ID</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (logs.length === 0) { %>
+          <tr><td colspan="6" class="text-center text-muted py-4">No audit entries found.</td></tr>
+        <% } %>
+        <% logs.forEach(function(l) { %>
+          <tr>
+            <td class="small text-nowrap"><%= formatDateTime(l.created_at) %></td>
+            <td class="fw-semibold">@<%= l.username || 'system' %></td>
+            <td><span class="hms-badge hms-badge-teal"><%= l.action %></span></td>
+            <td><code><%= l.table_name %></code></td>
+            <td><%= l.record_id || '-' %></td>
+            <td class="small"><%= l.details %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

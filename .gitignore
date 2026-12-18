@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep database credentials local)
+.env
+.env.local
+.env.*.local
+
+# Logs, archives, and OS files
+*.log
+*.zip
+npm-debug.log*
+.DS_Store
+Thumbs.db

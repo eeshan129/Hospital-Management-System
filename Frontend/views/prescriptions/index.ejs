@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Prescription Management</h1>
+    <p class="text-muted small mb-0">Doctor prescriptions and atomic pharmacy dispensing</p>
+  </div>
+  <% if (['Administrator', 'Doctor'].includes(currentUser.role_name)) { %>
+    <a href="/prescriptions/new" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> New Prescription</a>
+  <% } %>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form action="/prescriptions" method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-md-6">
+      <label class="form-label small fw-semibold mb-1">Search</label>
+      <input type="text" name="search" class="form-control" value="<%= filters.search %>" placeholder="RX code, patient, or doctor...">
+    </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label small fw-semibold mb-1">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All</option>
+        <% ['Pending', 'Dispensed', 'Cancelled'].forEach(function(st) { %>
+          <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-6 col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+      <a href="/prescriptions" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>RX Code</th>
+          <th>Date</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Medicines</th>
+          <th>Status</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (prescriptions.length === 0) { %>
+          <tr><td colspan="7" class="text-center text-muted py-4">No prescriptions found.</td></tr>
+        <% } %>
+        <% prescriptions.forEach(function(rx) { %>
+          <%
+            let badgeClass = 'hms-badge-amber';
+            if (rx.status === 'Dispensed') badgeClass = 'hms-badge-green';
+            else if (rx.status === 'Cancelled') badgeClass = 'hms-badge-red';
+          %>
+          <tr>
+            <td class="fw-semibold"><%= rx.prescription_code %></td>
+            <td><%= formatDate(rx.prescribed_date) %></td>
+            <td><%= rx.patient_name %> (<%= rx.patient_code %>)</td>
+            <td><%= rx.doctor_name %></td>
+            <td><%= rx.item_count %> item(s)</td>
+            <td><span class="hms-badge <%= badgeClass %>"><%= rx.status %></span></td>
+            <td class="text-end"><a href="/prescriptions/<%= rx.prescription_id %>" class="btn btn-sm btn-outline-teal">View / Dispense</a></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

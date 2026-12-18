@@ -1,0 +1,84 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= doctor ? 'Edit Doctor' : 'Add New Doctor' %></h1>
+    <p class="text-muted small mb-0">Assign department, specialization, shift window, and consultation fee</p>
+  </div>
+  <a href="/doctors" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<% if (errors && errors.length > 0) { %>
+  <div class="alert alert-danger"><ul class="mb-0 ps-3"><% errors.forEach(function(e) { %><li><%= e %></li><% }); %></ul></div>
+<% } %>
+
+<div class="hms-card p-4">
+  <form action="<%= doctor ? `/doctors/${doctor.doctor_id}/edit` : '/doctors' %>" method="POST" class="row g-3">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Full Name *</label>
+      <input type="text" name="full_name" class="form-control" value="<%= formData.full_name || '' %>" placeholder="Dr. ..." required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label fw-semibold small">Department *</label>
+      <select name="department_id" class="form-select" required>
+        <option value="">Select department...</option>
+        <% departments.forEach(function(dept) { %>
+          <option value="<%= dept.department_id %>" <%= String(formData.department_id) === String(dept.department_id) ? 'selected' : '' %>><%= dept.department_name %></option>
+        <% }); %>
+      </select>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Specialization *</label>
+      <input type="text" name="specialization" class="form-control" value="<%= formData.specialization || '' %>" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Qualification *</label>
+      <input type="text" name="qualification" class="form-control" value="<%= formData.qualification || '' %>" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">License Number *</label>
+      <input type="text" name="license_number" class="form-control" value="<%= formData.license_number || '' %>" required>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Phone *</label>
+      <input type="text" name="phone" class="form-control" value="<%= formData.phone || '' %>" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Email *</label>
+      <input type="email" name="email" class="form-control" value="<%= formData.email || '' %>" required>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Consultation Fee (Rs) *</label>
+      <input type="number" step="0.01" min="0" name="consultation_fee" class="form-control" value="<%= formData.consultation_fee ?? 1500 %>" required>
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label fw-semibold small">Available Days *</label>
+      <input type="text" name="available_days" class="form-control" value="<%= formData.available_days || 'Mon-Fri' %>" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Shift Start *</label>
+      <input type="time" name="shift_start" class="form-control" value="<%= formData.shift_start || '09:00' %>" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label fw-semibold small">Shift End *</label>
+      <input type="time" name="shift_end" class="form-control" value="<%= formData.shift_end || '17:00' %>" required>
+    </div>
+    <div class="col-md-2 d-flex align-items-end">
+      <div class="form-check mb-2">
+        <input class="form-check-input" type="checkbox" id="is_available" name="is_available" value="true" <%= formData.is_available ? 'checked' : '' %>>
+        <label class="form-check-label small fw-semibold" for="is_available">Available</label>
+      </div>
+    </div>
+
+    <div class="col-12 pt-2 d-flex gap-2">
+      <button type="submit" class="btn btn-teal"><%= doctor ? 'Update Doctor' : 'Create Doctor' %></button>
+      <a href="/doctors" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

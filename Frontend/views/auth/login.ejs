@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="hms-login-wrapper">
+    <div class="hms-login-card">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="hms-brand-dot"></span>
+        <span class="fw-bold fs-4 text-dark">CityCare HMS</span>
+      </div>
+      <p class="text-muted small mb-4">
+        Hospital Management System &middot; Sign in with your staff credentials
+      </p>
+
+      <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+        <div class="alert alert-danger py-2 small"><%= errorMessage %></div>
+      <% } %>
+      <% if (flash && flash.message) { %>
+        <div class="alert alert-<%= flash.type || 'info' %> py-2 small"><%= flash.message %></div>
+      <% } %>
+
+      <form action="/login" method="POST" class="vstack gap-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div>
+          <label for="identifier" class="form-label fw-semibold small">Username or Email</label>
+          <input
+            type="text"
+            class="form-control"
+            id="identifier"
+            name="identifier"
+            value="<%= identifier || '' %>"
+            placeholder="e.g., admin or admin@citycare.pk"
+            required
+            autofocus
+          >
+        </div>
+        <div>
+          <label for="password" class="form-label fw-semibold small">Password</label>
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            name="password"
+            placeholder="Enter password"
+            required
+          >
+        </div>
+        <button type="submit" class="btn btn-teal w-100 py-2 mt-1">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+        </button>
+      </form>
+
+      <div class="mt-4 pt-3 border-top small text-muted">
+        <div class="fw-semibold text-dark mb-1">Role-Based Access Control</div>
+        Supports Administrator, Doctor, Receptionist, and Pharmacist accounts powered by PostgreSQL sessions.
+      </div>
+    </div>
+  </div>
+</body>
+</html>

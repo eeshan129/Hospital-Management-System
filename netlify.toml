@@ -1,0 +1,12 @@
+[build]
+  command = "npm install"
+  publish = "Frontend/public"
+
+[functions]
+  directory = "netlify/functions"
+  included_files = ["Frontend/views/**", "Backend/**"]
+
+[[redirects]]
+  from = "/*"
+  to = "/.netlify/functions/server/:splat"
+  status = 200

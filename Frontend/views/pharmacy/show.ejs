@@ -1,0 +1,95 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= medicine.medicine_name %> (<%= medicine.medicine_code %>)</h1>
+    <p class="text-muted small mb-0"><%= medicine.category %> &middot; <%= medicine.manufacturer %></p>
+  </div>
+  <div class="d-flex gap-2">
+    <% if (['Administrator', 'Pharmacist'].includes(currentUser.role_name)) { %>
+      <a href="/pharmacy/<%= medicine.medicine_id %>/edit" class="btn btn-outline-secondary">Edit Medicine</a>
+    <% } %>
+    <a href="/pharmacy" class="btn btn-outline-secondary">Back to Pharmacy</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="hms-kpi-card"><div class="hms-kpi-label">Current Stock</div><div class="hms-kpi-value"><%= medicine.stock_quantity %> <%= medicine.unit %></div></div></div>
+  <div class="col-md-3"><div class="hms-kpi-card"><div class="hms-kpi-label">Unit Price</div><div class="hms-kpi-value fs-4"><%= formatCurrency(medicine.unit_price) %></div></div></div>
+  <div class="col-md-3"><div class="hms-kpi-card"><div class="hms-kpi-label">Reorder Level</div><div class="hms-kpi-value fs-4"><%= medicine.reorder_level %></div></div></div>
+  <div class="col-md-3"><div class="hms-kpi-card"><div class="hms-kpi-label">Expiry Date</div><div class="hms-kpi-value fs-4"><%= formatDate(medicine.expiry_date) %></div><div class="hms-kpi-sub"><%= medicine.expiry_status %></div></div></div>
+</div>
+
+<% if (['Administrator', 'Pharmacist'].includes(currentUser.role_name)) { %>
+  <div class="hms-card p-4 mb-4">
+    <h2 class="h6 fw-bold mb-3">Record Stock Movement (Trigger-Protected)</h2>
+    <p class="small text-muted mb-3">
+      Submitting a reduction larger than <strong><%= medicine.stock_quantity %></strong> is rejected by PostgreSQL trigger <code>trg_inventory_apply_stock</code>.
+    </p>
+    <form action="/pharmacy/<%= medicine.medicine_id %>/stock" method="POST" class="row g-2 align-items-end">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Movement Type *</label>
+        <select name="transaction_type" class="form-select" required>
+          <option value="RESTOCK">RESTOCK (+)</option>
+          <option value="DISPENSE">DISPENSE (-)</option>
+          <option value="EXPIRED">EXPIRED (-)</option>
+          <option value="ADJUSTMENT">ADJUSTMENT</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Adjustment Dir.</label>
+        <select name="adjustment_direction" class="form-select">
+          <option value="increase">Increase (+)</option>
+          <option value="decrease">Decrease (-)</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Quantity *</label>
+        <input type="number" min="1" name="quantity" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Reference Note *</label>
+        <input type="text" name="reference_note" class="form-control" placeholder="Supplier batch / audit note" required>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-teal w-100">Record</button>
+      </div>
+    </form>
+  </div>
+<% } %>
+
+<div class="hms-card p-3">
+  <h2 class="h6 fw-bold mb-3">Stock Movement History</h2>
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Type</th>
+          <th>Quantity Change</th>
+          <th>Performed By</th>
+          <th>Reference</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (transactions.length === 0) { %>
+          <tr><td colspan="5" class="text-center text-muted py-3">No movements recorded yet.</td></tr>
+        <% } %>
+        <% transactions.forEach(function(tx) { %>
+          <tr>
+            <td class="small"><%= formatDateTime(tx.created_at) %></td>
+            <td><span class="hms-badge hms-badge-slate"><%= tx.transaction_type %></span></td>
+            <td class="fw-bold <%= tx.quantity_change > 0 ? 'text-success' : 'text-danger' %>">
+              <%= tx.quantity_change > 0 ? `+${tx.quantity_change}` : tx.quantity_change %>
+            </td>
+            <td>@<%= tx.performed_by %></td>
+            <td><%= tx.reference_note %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

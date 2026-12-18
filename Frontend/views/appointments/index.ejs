@@ -1,0 +1,91 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Appointment Management</h1>
+    <p class="text-muted small mb-0">Conflict-safe doctor scheduling enforced by PL/pgSQL + unique slot index</p>
+  </div>
+  <% if (['Administrator', 'Receptionist'].includes(currentUser.role_name)) { %>
+    <a href="/appointments/new" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i> Book Appointment</a>
+  <% } %>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <form action="/appointments" method="GET" class="row g-2 align-items-end">
+    <div class="col-12 col-md-6 col-xl-3">
+      <label class="form-label small fw-semibold mb-1">Search</label>
+      <input type="text" name="search" class="form-control" value="<%= filters.search %>" placeholder="Code, patient, doctor...">
+    </div>
+    <div class="col-6 col-md-3 col-xl-2">
+      <label class="form-label small fw-semibold mb-1">Date</label>
+      <input type="date" name="date" class="form-control" value="<%= filters.date %>">
+    </div>
+    <div class="col-6 col-md-3 col-xl-2">
+      <label class="form-label small fw-semibold mb-1">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All</option>
+        <% statuses.forEach(function(st) { %>
+          <option value="<%= st %>" <%= filters.status === st ? 'selected' : '' %>><%= st %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-7 col-xl-3">
+      <label class="form-label small fw-semibold mb-1">Doctor</label>
+      <select name="doctorId" class="form-select">
+        <option value="">All Doctors</option>
+        <% doctors.forEach(function(d) { %>
+          <option value="<%= d.doctor_id %>" <%= String(filters.doctorId) === String(d.doctor_id) ? 'selected' : '' %>><%= d.full_name %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="col-12 col-md-5 col-xl-2 d-flex gap-2">
+      <button type="submit" class="btn btn-teal flex-grow-1">Filter</button>
+      <a href="/appointments" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="hms-card p-3">
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Date &amp; Time</th>
+          <th>Patient</th>
+          <th>Doctor</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Billing</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (appointments.length === 0) { %>
+          <tr><td colspan="8" class="text-center text-muted py-4">No appointments found.</td></tr>
+        <% } %>
+        <% appointments.forEach(function(a) { %>
+          <%
+            let badgeClass = 'hms-badge-slate';
+            if (a.status === 'Scheduled') badgeClass = 'hms-badge-blue';
+            else if (a.status === 'Confirmed') badgeClass = 'hms-badge-teal';
+            else if (a.status === 'Completed') badgeClass = 'hms-badge-green';
+            else if (a.status === 'Cancelled' || a.status === 'No-Show') badgeClass = 'hms-badge-red';
+          %>
+          <tr>
+            <td class="fw-semibold"><%= a.appointment_code %></td>
+            <td><%= formatDate(a.appointment_date) %> &middot; <%= String(a.appointment_time).slice(0,5) %></td>
+            <td><a href="/patients/<%= a.patient_id %>" class="text-decoration-none fw-semibold"><%= a.patient_name %></a></td>
+            <td><%= a.doctor_name %></td>
+            <td><%= a.department_name %></td>
+            <td><span class="hms-badge <%= badgeClass %>"><%= a.status %></span></td>
+            <td><%= a.invoice_number ? `${a.invoice_number} (${a.bill_status})` : 'Unbilled' %></td>
+            <td class="text-end"><a href="/appointments/<%= a.appointment_id %>" class="btn btn-sm btn-outline-teal">Manage</a></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

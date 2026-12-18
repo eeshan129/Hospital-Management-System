@@ -1,0 +1,114 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Prescription <%= prescription.prescription_code %></h1>
+    <p class="text-muted small mb-0">
+      Patient: <a href="/patients/<%= prescription.patient_id %>" class="text-decoration-none fw-semibold"><%= prescription.patient_name %></a>
+      &middot; Doctor: <%= prescription.doctor_name %> (<%= prescription.department_name %>)
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <% if (prescription.status === 'Pending' && ['Administrator', 'Pharmacist'].includes(currentUser.role_name)) { %>
+      <form action="/prescriptions/<%= prescription.prescription_id %>/dispense" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-teal"><i class="bi bi-check2-circle me-1"></i> Dispense &amp; Deduct Stock</button>
+      </form>
+    <% } %>
+    <% if (prescription.status === 'Pending' && ['Administrator', 'Doctor'].includes(currentUser.role_name)) { %>
+      <form action="/prescriptions/<%= prescription.prescription_id %>/cancel" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-outline-danger">Cancel RX</button>
+      </form>
+    <% } %>
+    <a href="/prescriptions" class="btn btn-outline-secondary">All Prescriptions</a>
+  </div>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <div class="row g-3 small">
+    <div class="col-md-3"><span class="text-muted d-block">Status</span><strong><%= prescription.status %></strong></div>
+    <div class="col-md-3"><span class="text-muted d-block">Date</span><strong><%= formatDate(prescription.prescribed_date) %></strong></div>
+    <div class="col-md-3"><span class="text-muted d-block">Diagnosis</span><strong><%= prescription.diagnosis || 'N/A' %></strong></div>
+    <div class="col-md-3"><span class="text-muted d-block">Allergies</span><strong class="text-danger"><%= prescription.allergies || 'None reported' %></strong></div>
+  </div>
+</div>
+
+<div class="hms-card p-3 mb-4">
+  <h2 class="h6 fw-bold mb-3">Prescribed Medicines</h2>
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>Dosage</th>
+          <th>Frequency</th>
+          <th>Duration</th>
+          <th>Qty</th>
+          <th>Available Stock</th>
+          <th>Instructions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% items.forEach(function(item) { %>
+          <tr>
+            <td class="fw-semibold"><%= item.medicine_name %></td>
+            <td><%= item.dosage %></td>
+            <td><%= item.frequency %></td>
+            <td><%= item.duration_days %> days</td>
+            <td class="fw-bold"><%= item.quantity %></td>
+            <td>
+              <span class="hms-badge <%= item.stock_quantity >= item.quantity ? 'hms-badge-green' : 'hms-badge-red' %>">
+                <%= item.stock_quantity %> <%= item.unit %>
+              </span>
+            </td>
+            <td><%= item.instructions || '-' %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% if (prescription.status === 'Pending' && ['Administrator', 'Doctor'].includes(currentUser.role_name)) { %>
+  <div class="hms-card p-4">
+    <h2 class="h6 fw-bold mb-3">Add Another Medicine Item</h2>
+    <form action="/prescriptions/<%= prescription.prescription_id %>/items" method="POST" class="row g-2 align-items-end">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Medicine *</label>
+        <select name="medicine_id" class="form-select" required>
+          <option value="">Select...</option>
+          <% medicines.forEach(function(m) { %>
+            <option value="<%= m.medicine_id %>"><%= m.medicine_name %> (Stock: <%= m.stock_quantity %>)</option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Dosage *</label>
+        <input type="text" name="dosage" class="form-control" placeholder="500mg" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Frequency *</label>
+        <input type="text" name="frequency" class="form-control" placeholder="OD / BD" required>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small fw-semibold">Days *</label>
+        <input type="number" min="1" name="duration_days" class="form-control" value="5" required>
+      </div>
+      <div class="col-md-1">
+        <label class="form-label small fw-semibold">Qty *</label>
+        <input type="number" min="1" name="quantity" class="form-control" value="10" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Instructions</label>
+        <input type="text" name="instructions" class="form-control" placeholder="After meals">
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-teal w-100">Add</button>
+      </div>
+    </form>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,9 @@
+<%- include('../partials/header') %>
+
+<div class="hms-card p-5 text-center mx-auto" style="max-width: 600px;">
+  <div class="display-6 fw-bold text-danger mb-2">500 — Server Error</div>
+  <p class="text-muted mb-4"><%= errorMessage || 'An unexpected server error occurred.' %></p>
+  <a href="/dashboard" class="btn btn-teal">Return to Dashboard</a>
+</div>
+
+<%- include('../partials/footer') %>

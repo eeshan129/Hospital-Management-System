@@ -1,0 +1,196 @@
+<%- include('../partials/header') %>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><%= patient.full_name %></h1>
+    <p class="text-muted small mb-0">
+      Patient ID: <strong><%= patient.patient_code %></strong> &middot;
+      Gender: <%= patient.gender %> &middot;
+      Blood Group: <%= patient.blood_group || 'N/A' %>
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <% if (['Administrator', 'Receptionist'].includes(currentUser.role_name)) { %>
+      <a href="/appointments/new?patientId=<%= patient.patient_id %>" class="btn btn-teal">Book Appointment</a>
+      <a href="/patients/<%= patient.patient_id %>/edit" class="btn btn-outline-secondary">Edit Profile</a>
+    <% } %>
+    <% if (currentUser.role_name === 'Administrator') { %>
+      <form action="/patients/<%= patient.patient_id %>/delete" method="POST" class="d-inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn btn-outline-danger">Delete Patient</button>
+      </form>
+    <% } %>
+    <a href="/patients" class="btn btn-outline-secondary">All Patients</a>
+  </div>
+</div>
+
+<!-- Patient Contact & Clinical Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Contact &amp; Demographics</h2>
+      <dl class="row mb-0 small">
+        <dt class="col-sm-4 text-muted">Date of Birth</dt><dd class="col-sm-8"><%= formatDate(patient.date_of_birth) %></dd>
+        <dt class="col-sm-4 text-muted">Phone</dt><dd class="col-sm-8"><%= patient.phone %></dd>
+        <dt class="col-sm-4 text-muted">Email</dt><dd class="col-sm-8"><%= patient.email || 'Not provided' %></dd>
+        <dt class="col-sm-4 text-muted">Address</dt><dd class="col-sm-8"><%= patient.address %></dd>
+      </dl>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Emergency &amp; Allergies</h2>
+      <dl class="row mb-0 small">
+        <dt class="col-sm-5 text-muted">Emergency Contact</dt><dd class="col-sm-7"><%= patient.emergency_contact_name || 'N/A' %></dd>
+        <dt class="col-sm-5 text-muted">Emergency Phone</dt><dd class="col-sm-7"><%= patient.emergency_contact_phone || 'N/A' %></dd>
+        <dt class="col-sm-5 text-muted">Allergies</dt>
+        <dd class="col-sm-7">
+          <% if (patient.allergies && patient.allergies.toLowerCase() !== 'none reported') { %>
+            <span class="hms-badge hms-badge-red"><%= patient.allergies %></span>
+          <% } else { %>
+            <span><%= patient.allergies || 'None reported' %></span>
+          <% } %>
+        </dd>
+      </dl>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment History -->
+<div class="hms-card p-3 mb-4">
+  <h2 class="h6 fw-bold mb-3">Appointment History</h2>
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Doctor</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (appointments.length === 0) { %>
+          <tr><td colspan="7" class="text-center text-muted py-3">No appointments recorded.</td></tr>
+        <% } %>
+        <% appointments.forEach(function(a) { %>
+          <tr>
+            <td>
+              <% if (canAccess('appointments')) { %>
+                <a href="/appointments/<%= a.appointment_id %>" class="fw-semibold text-decoration-none"><%= a.appointment_code %></a>
+              <% } else { %>
+                <span class="fw-semibold"><%= a.appointment_code %></span>
+              <% } %>
+            </td>
+            <td><%= formatDate(a.appointment_date) %></td>
+            <td><%= String(a.appointment_time).slice(0, 5) %></td>
+            <td><%= a.doctor_name %></td>
+            <td><%= a.department_name %></td>
+            <td><span class="hms-badge hms-badge-blue"><%= a.status %></span></td>
+            <td><%= a.reason %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Medical History -->
+<div class="hms-card p-3 mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h6 fw-bold mb-0">Medical History</h2>
+    <% if (['Administrator', 'Doctor'].includes(currentUser.role_name)) { %>
+      <a href="/medical-records/new?patientId=<%= patient.patient_id %>" class="btn btn-sm btn-outline-teal">Add Medical Record</a>
+    <% } %>
+  </div>
+  <div class="table-responsive">
+    <table class="table hms-table mb-0">
+      <thead>
+        <tr>
+          <th>Visit Date</th>
+          <th>Doctor</th>
+          <th>Diagnosis</th>
+          <th>Symptoms</th>
+          <th>Treatment Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (medicalRecords.length === 0) { %>
+          <tr><td colspan="5" class="text-center text-muted py-3">No medical records yet.</td></tr>
+        <% } %>
+        <% medicalRecords.forEach(function(r) { %>
+          <tr>
+            <td><%= formatDate(r.visit_date) %></td>
+            <td><%= r.doctor_name %></td>
+            <td class="fw-semibold"><%= r.diagnosis %></td>
+            <td><%= r.symptoms %></td>
+            <td><%= r.treatment_notes %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Prescriptions & Bills -->
+<div class="row g-3">
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Prescriptions</h2>
+      <% if (prescriptions.length === 0) { %>
+        <p class="text-muted small mb-0">No prescriptions issued.</p>
+      <% } else { %>
+        <ul class="list-group list-group-flush small">
+          <% prescriptions.forEach(function(rx) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+              <span>
+                <% if (canAccess('prescriptions')) { %>
+                  <a href="/prescriptions/<%= rx.prescription_id %>" class="fw-semibold text-decoration-none"><%= rx.prescription_code %></a>
+                <% } else { %>
+                  <span class="fw-semibold"><%= rx.prescription_code %></span>
+                <% } %>
+                &middot; <%= rx.doctor_name %> (<%= formatDate(rx.prescribed_date) %>)
+              </span>
+              <span class="hms-badge hms-badge-slate"><%= rx.status %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="hms-card p-3 h-100">
+      <h2 class="h6 fw-bold mb-3">Billing History</h2>
+      <% if (bills.length === 0) { %>
+        <p class="text-muted small mb-0">No invoices generated.</p>
+      <% } else { %>
+        <ul class="list-group list-group-flush small">
+          <% bills.forEach(function(b) { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+              <span>
+                <% if (canAccess('billing')) { %>
+                  <a href="/billing/<%= b.bill_id %>" class="fw-semibold text-decoration-none"><%= b.invoice_number %></a>
+                <% } else { %>
+                  <span class="fw-semibold"><%= b.invoice_number %></span>
+                <% } %>
+                &middot; <%= formatCurrency(b.total_amount) %>
+              </span>
+              <%
+                let billBadge = 'hms-badge-amber';
+                if (b.status === 'Paid') billBadge = 'hms-badge-green';
+                else if (b.status === 'Unpaid') billBadge = 'hms-badge-red';
+                else if (b.status === 'Cancelled') billBadge = 'hms-badge-slate';
+              %>
+              <span class="hms-badge <%= billBadge %>"><%= b.status %></span>
+            </li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
